@@ -9,6 +9,8 @@ window.SdadAPI = (() => {
     if (!response.ok) throw new Error(payload.error || "تعذر تنفيذ الطلب.");
     return payload;
   }
+  async function offices() { return request("/api/offices"); }
+  async function switchOffice(tenantId) { return request("/api/auth/switch-office",{method:"POST",body:JSON.stringify({tenantId})}); }
   async function me() {
     const response = await fetch("/api/me", { credentials: "same-origin" });
     if (response.status === 401) return null;
@@ -34,5 +36,5 @@ window.SdadAPI = (() => {
   async function addTransaction(values) { return request("/api/office/transactions",{method:"POST",body:JSON.stringify(values)}); }
   async function saveSettings(values) { return request("/api/office/settings",{method:"POST",body:JSON.stringify(values)}); }
   async function createResource(values) { return request("/api/office/resources",{method:"POST",body:JSON.stringify(values)}); }
-  return { me,snapshot,mapSnapshot,login,register,logout,addTransaction,saveSettings,createResource };
+  return { me,offices,switchOffice,snapshot,mapSnapshot,login,register,logout,addTransaction,saveSettings,createResource };
 })();

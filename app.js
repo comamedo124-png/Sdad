@@ -45,6 +45,8 @@
     }
   }
   let activeTab = "payment";
+  let resourceType = null;
+  const resourceModal=document.getElementById("resource-modal");
 
   function populateSelects() {
     const clientOpts = state.clients.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
@@ -53,6 +55,7 @@
     document.getElementById("cov-client-id").innerHTML = `<option value="">بدون ربط</option>` + clientOpts;
     document.getElementById("pay-bank").innerHTML = bankOpts;
     document.getElementById("exp-bank").innerHTML = bankOpts;
+    document.getElementById("resource-car-client").innerHTML = "<option value=\"\">بدون ربط</option>" + clientOpts;
   }
 
   function render() {
@@ -120,6 +123,15 @@
   });
 
   document.getElementById("view-container").addEventListener("click", (e) => {
+    const resourceBtn=e.target.closest("[data-new-resource]");
+    if(resourceBtn) {
+      resourceType=resourceBtn.dataset.newResource;
+      document.getElementById("resource-title").textContent=resourceType==="client"?"إضافة عميل جديد":resourceType==="bank"?"إضافة حساب بنكي":"إضافة سيارة";
+      ["client","bank","car"].forEach(type=>document.getElementById("resource-"+type+"-fields").classList.toggle("hidden",type!==resourceType));
+      populateSelects();
+      resourceModal.classList.remove("hidden");
+      return;
+    }
     const clientBtn = e.target.closest("[data-client-360]");
     if (clientBtn) {
       UI.renderClient360(clientBtn.dataset.client360, state);
@@ -161,6 +173,19 @@
     try { await SdadAPI.logout(); } finally { authScreen.classList.remove("hidden"); setAuthMode("login"); }
   });
 
+  document.getElementById("resource-close").addEventListener("click",()=>resourceModal.classList.add("hidden"));
+  document.getElementById("resource-cancel").addEventListener("click",()=>resourceModal.classList.add("hidden"));
+  resourceModal.addEventListener("click",(e)=>{if(e.target===resourceModal)resourceModal.classList.add("hidden");});
+  document.getElementById("resource-form").addEventListener("submit",async(e)=>{
+    e.preventDefault();
+    let payload;
+    if(resourceType==="client") payload={type:"client",name:document.getElementById("resource-client-name").value,phone:document.getElementById("resource-client-phone").value,bank:document.getElementById("resource-client-bank").value,contractAmount:document.getElementById("resource-client-contract").value,notes:document.getElementById("resource-client-notes").value};
+    else if(resourceType==="bank") payload={type:"bank",name:document.getElementById("resource-bank-name").value,recordedBalance:document.getElementById("resource-bank-recorded").value,actualBalance:document.getElementById("resource-bank-actual").value};
+    else payload={type:"car",clientId:document.getElementById("resource-car-client").value,paymentAmount:document.getElementById("resource-car-payment").value,diff1:document.getElementById("resource-car-diff1").value,diff2:document.getElementById("resource-car-diff2").value};
+    try{await SdadAPI.createResource(payload);resourceModal.classList.add("hidden");e.target.reset();await refreshFromServer();}
+    catch(err){showError(err.message||"تعذر إضافة السجل.");}
+  });
+
   document.getElementById("btn-close-client-modal").addEventListener("click", () => {
     document.getElementById("client-modal").classList.add("hidden");
   });
@@ -168,6 +193,7 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       txModal.classList.add("hidden");
+      resourceModal.classList.add("hidden");
       document.getElementById("client-modal").classList.add("hidden");
     }
   });

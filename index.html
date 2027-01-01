@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام مكتب الدمام — SaaS</title>
+  <link rel="stylesheet" href="css/app.css" />
+</head>
+<body>
+  <div id="error-banner" class="error-banner hidden" role="alert"></div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" id="brand-logo">د</div>
+        <div>
+          <div class="brand-name" id="brand-name">مكتب الدمام</div>
+          <div class="brand-sub" id="brand-plan">نسخة SaaS • v2.0</div>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-btn active" data-view="dashboard">لوحة التحكم وقائمة الدخل</button>
+        <button class="nav-btn" data-view="clients">العملاء والصفقات</button>
+        <button class="nav-btn" data-view="expenses">المصروفات</button>
+        <button class="nav-btn" data-view="cars">السيارات (فروق البيع)</button>
+        <button class="nav-btn" data-view="coverages">التغطيات والعُهد</button>
+        <button class="nav-btn" data-view="banks">البنوك والتسوية</button>
+        <button class="nav-btn" data-view="settings">الهوية والنسخ الاحتياطي</button>
+      </nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-right">
+          <button class="btn btn-ghost" id="btn-toggle-sidebar" title="القائمة">☰</button>
+          <input type="search" id="global-search" class="search-input" placeholder="بحث في العملاء، البنوك، المصروفات..." />
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="btn-open-tx">+ إضافة عملية</button>
+          <button class="btn btn-ghost" id="btn-print">طباعة</button>
+          <button class="btn btn-ghost" id="btn-theme">وضع ليلي</button>
+        </div>
+      </header>
+
+      <main class="content" id="view-container"></main>
+    </div>
+  </div>
+
+  <!-- Modal إضافة عملية موحد -->
+  <div class="modal-backdrop hidden" id="tx-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>إضافة عملية جديدة</h3>
+        <button class="close-btn" id="btn-close-modal">✕</button>
+      </div>
+
+      <div class="tabs" id="tx-tabs">
+        <button class="tab active" data-tab="payment">سداد عميل</button>
+        <button class="tab" data-tab="expense">مصروف</button>
+        <button class="tab" data-tab="coverage">تغطية / عُهدة</button>
+      </div>
+
+      <form id="tx-form" class="modal-body">
+        <div id="fields-payment" class="tab-panel">
+          <label>العميل
+            <select id="pay-client-id"></select>
+          </label>
+          <label>مبلغ السداد
+            <input type="number" id="pay-amount" step="0.01" min="0" />
+          </label>
+          <label>البنك المستلم
+            <select id="pay-bank"></select>
+          </label>
+          <label>التاريخ
+            <input type="date" id="pay-date" />
+          </label>
+          <label>ملاحظات
+            <input type="text" id="pay-note" placeholder="دفعة جزئية / تحويل..." />
+          </label>
+        </div>
+
+        <div id="fields-expense" class="tab-panel hidden">
+          <label>التصنيف
+            <select id="exp-category">
+              <option value="رواتب">رواتب</option>
+              <option value="إيجار">إيجار</option>
+              <option value="كهرباء">كهرباء</option>
+              <option value="نت">نت</option>
+              <option value="إقامات ونقل كفالة">إقامات ونقل كفالة</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </label>
+          <label>المبلغ
+            <input type="number" id="exp-amount" step="0.01" min="0" />
+          </label>
+          <label>البيان
+            <input type="text" id="exp-desc" placeholder="وصف المصروف" />
+          </label>
+          <label>البنك المخصوم منه
+            <select id="exp-bank"></select>
+          </label>
+          <label>التاريخ
+            <input type="date" id="exp-date" />
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="exp-refunded" />
+            تم إعادة المصروف (يُستبعد من الصافي)
+          </label>
+        </div>
+
+        <div id="fields-coverage" class="tab-panel hidden">
+          <label>اسم الشخص / المسوق
+            <input type="text" id="cov-person" placeholder="مثال: محمد صلاح" />
+          </label>
+          <label>العميل المرتبط (اختياري)
+            <select id="cov-client-id"></select>
+          </label>
+          <label>إجمالي التغطية
+            <input type="number" id="cov-total" step="0.01" min="0" />
+          </label>
+          <label>الواصل منها
+            <input type="number" id="cov-paid" step="0.01" min="0" value="0" />
+          </label>
+          <label>ملاحظة
+            <input type="text" id="cov-note" placeholder="تفاصيل العُهدة" />
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">حفظ العملية</button>
+          <button type="button" class="btn btn-ghost" id="btn-cancel-modal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ملف العميل الشامل 360° -->
+  <div class="modal-backdrop hidden" id="client-modal">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="client-360-title">ملف العميل</h3>
+        <button class="close-btn" id="btn-close-client-modal">✕</button>
+      </div>
+      <div class="modal-body" id="client-360-body"></div>
+    </div>
+  </div>
+
+  <script src="js/seed.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/accounting.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -203,6 +203,15 @@ const UI = (() => {
           </div>
         </div>
       </section>
+      <section class="card" id="members-card">
+        <div class="section-heading"><h3>الموظفون وصلاحياتهم</h3></div>
+        <form id="member-form" class="member-form">
+          <label>بريد الموظف<input id="member-email" type="email" required placeholder="employee@example.com" /></label>
+          <label>الصلاحية<select id="member-role"><option value="accountant">محاسب</option><option value="staff">موظف</option><option value="viewer">مشاهدة فقط</option><option value="manager">مدير مكتب</option></select></label>
+          <button class="btn btn-primary" type="submit">إضافة إلى المكتب</button>
+        </form>
+        <div id="members-list" class="table-wrap"><p class="muted">جارٍ تحميل الموظفين...</p></div>
+      </section>
     `;
   }
 

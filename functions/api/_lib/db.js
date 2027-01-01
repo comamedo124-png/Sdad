@@ -1,9 +1,32 @@
 import { neon } from "@neondatabase/serverless";
+import { currentIdentity } from "./auth.js";
 
 export function database(context) {
   const url = context.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not configured");
   return neon(url);
+}
+
+export async function verifiedIdentity(context) {
+  const identity = await currentIdentity(context);
+  if (!identity) return null;
+  const sql = database(context);
+  const result = await sql.transaction([
+    sql`select set_config('app.user_id', ${identity.userId}, true)`,
+    sql`select set_config('app.tenant_id', ${identity.tenantId}, true)`,
+    sql`
+      select m.role
+      from tenant_members m
+      join tenants t on t.id=m.tenant_id
+      join app_users u on u.id=m.user_id
+      where m.user_id=${identity.userId} and m.tenant_id=${identity.tenantId}
+        and m.status='active' and t.status='active' and u.status='active'
+      limit 1
+    `
+  ]);
+  const membership = result[2][0];
+  if (!membership) return null;
+  return { ...identity, role: membership.role };
 }
 
 export async function tenantTransaction(context, identity, statements) {

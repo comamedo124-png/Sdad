@@ -15,7 +15,7 @@ export async function verifiedIdentity(context) {
     sql`select set_config('app.user_id', ${identity.userId}, true)`,
     sql`select set_config('app.tenant_id', ${identity.tenantId}, true)`,
     sql`
-      select m.role
+      select m.role, u.is_platform_admin
       from tenant_members m
       join tenants t on t.id=m.tenant_id
       join app_users u on u.id=m.user_id

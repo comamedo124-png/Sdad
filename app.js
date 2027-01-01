@@ -18,6 +18,8 @@
   const authError = document.getElementById("auth-error");
 
   async function refreshFromServer() {
+    const me=await SdadAPI.me();
+    document.getElementById("nav-platform").classList.toggle("hidden",!me?.platformAdmin);
     const data = await SdadAPI.snapshot();
     state = SdadAPI.mapSnapshot(data);
     const officeData=await SdadAPI.offices();
@@ -63,8 +65,17 @@
     document.getElementById("resource-car-client").innerHTML = "<option value=\"\">بدون ربط</option>" + clientOpts;
   }
 
+  function safeText(value) {
+    return String(value ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  async function renderPlatform() {
+    const data=await SdadAPI.platformOverview();
+    const container=document.getElementById("view-container");
+    container.innerHTML=`<section class="card"><h3>إدارة مكاتب Sdad</h3><p>عدد المكاتب: ${data.tenants.length}</p><div class="table-wrap"><table><thead><tr><th>المكتب</th><th>الأعضاء</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>${data.tenants.map(t=>`<tr><td>${safeText(t.name)}</td><td>${t.members}</td><td>${safeText(t.status)}</td><td>${t.status==="active"?`<button class="btn btn-ghost" data-tenant-status="suspended" data-tenant-id="${t.id}">إيقاف</button>`:`<button class="btn btn-primary" data-tenant-status="active" data-tenant-id="${t.id}">تفعيل</button>`}</td></tr>`).join("") || "<tr><td colspan='4'>لا توجد مكاتب بعد</td></tr>"}</tbody></table></div></section>`;
+  }
   function render() {
     const q = document.getElementById("global-search").value || "";
+    if(currentView==="platform") { renderPlatform().catch(err=>showError(err.message)); return; }
     UI.renderView(currentView, state, q);
   }
 
@@ -128,6 +139,11 @@
   });
 
   document.getElementById("view-container").addEventListener("click", (e) => {
+    const statusBtn=e.target.closest("[data-tenant-status]");
+    if(statusBtn) {
+      SdadAPI.setTenantStatus(statusBtn.dataset.tenantId,statusBtn.dataset.tenantStatus).then(renderPlatform).catch(err=>showError(err.message));
+      return;
+    }
     const resourceBtn=e.target.closest("[data-new-resource]");
     if(resourceBtn) {
       resourceType=resourceBtn.dataset.newResource;

@@ -29,6 +29,10 @@ create policy tenants_member_update on tenants for update
 using (app_is_platform_admin() or (id=app_current_tenant_id() and app_has_tenant_role(id,array['owner','manager'])))
 with check (app_is_platform_admin() or id=app_current_tenant_id());
 
+drop policy if exists members_bootstrap_owner on tenant_members;
+create policy members_bootstrap_owner on tenant_members for insert
+with check (tenant_id=app_current_tenant_id() and user_id=app_current_user_id() and role='owner');
+
 drop policy if exists members_manager_write on tenant_members;
 create policy members_manager_write on tenant_members for all
 using (app_is_platform_admin() or app_has_tenant_role(tenant_id,array['owner','manager']))

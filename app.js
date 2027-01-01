@@ -4,6 +4,11 @@
     errorBanner.textContent = "خطأ في الواجهة: " + msg;
     errorBanner.classList.remove("hidden");
   }
+  function localDate() {
+    const now = new Date();
+    const offset = now.getTimezoneOffset();
+    return new Date(now.getTime() - offset * 60000).toISOString().slice(0, 10);
+  }
   window.addEventListener("error", (e) => showError(e.message || "خطأ غير متوقع"));
 
   let state = Store.load();
@@ -29,6 +34,9 @@
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       currentView = btn.dataset.view;
+      if (window.matchMedia("(max-width: 680px)").matches) {
+        document.getElementById("sidebar").classList.add("collapsed");
+      }
       render();
     });
   });
@@ -44,8 +52,8 @@
   const txModal = document.getElementById("tx-modal");
   document.getElementById("btn-open-tx").addEventListener("click", () => {
     populateSelects();
-    document.getElementById("pay-date").value = new Date().toISOString().slice(0, 10);
-    document.getElementById("exp-date").value = new Date().toISOString().slice(0, 10);
+    document.getElementById("pay-date").value = localDate();
+    document.getElementById("exp-date").value = localDate();
     txModal.classList.remove("hidden");
   });
   document.getElementById("btn-close-modal").addEventListener("click", () => txModal.classList.add("hidden"));
@@ -116,7 +124,7 @@
       a.click();
       URL.revokeObjectURL(url);
     }
-    if (e.target.id === "btn-reset-data") {
+    if (e.target.id === "btn-reset-data" && window.confirm("سيتم استبدال البيانات المحلية الحالية بالبيانات الأولية. هل تريد المتابعة؟")) {
       state = Store.reset();
       render();
     }
@@ -124,6 +132,13 @@
 
   document.getElementById("btn-close-client-modal").addEventListener("click", () => {
     document.getElementById("client-modal").classList.add("hidden");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      txModal.classList.add("hidden");
+      document.getElementById("client-modal").classList.add("hidden");
+    }
   });
 
   render();

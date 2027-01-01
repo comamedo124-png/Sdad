@@ -24,7 +24,7 @@
     state = SdadAPI.mapSnapshot(data);
     const officeData=await SdadAPI.offices();
     const officeSelect=document.getElementById("office-switch");
-    officeSelect.innerHTML=officeData.offices.map(o=>`<option value="${o.id}">${o.name} — ${o.role}</option>`).join("");
+    officeSelect.innerHTML=officeData.offices.map(o=>`<option value="${safeText(o.id)}">${safeText(o.name)} — ${safeText(o.role)}</option>`).join("");
     officeSelect.value=state.tenant.id;
     officeSelect.classList.toggle("hidden",officeData.offices.length<2);
     populateSelects();
@@ -56,8 +56,8 @@
   const resourceModal=document.getElementById("resource-modal");
 
   function populateSelects() {
-    const clientOpts = state.clients.map((c) => `<option value="${c.id}">${c.name}</option>`).join("");
-    const bankOpts = state.banks.map((b) => `<option value="${b.id}">${b.name}</option>`).join("");
+    const clientOpts = state.clients.map((c) => `<option value="${safeText(c.id)}">${safeText(c.name)}</option>`).join("");
+    const bankOpts = state.banks.map((b) => `<option value="${safeText(b.id)}">${safeText(b.name)}</option>`).join("");
     document.getElementById("pay-client-id").innerHTML = clientOpts;
     document.getElementById("cov-client-id").innerHTML = `<option value="">بدون ربط</option>` + clientOpts;
     document.getElementById("pay-bank").innerHTML = bankOpts;

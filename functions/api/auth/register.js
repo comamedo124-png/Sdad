@@ -32,7 +32,7 @@ export async function onRequestPost(context) {
           join tenants t on t.id=m.tenant_id
           where u.id=${userId} and t.id=${tenantId} and m.status='active'`
     ]);
-    const record = result[5][0];
+    const record = result[6][0];
     if (!record) return error("تعذر إكمال إنشاء المكتب.",500);
     const token = await createSession({ id: record.id, email: record.email }, { id: record.tenant_id, role: record.role }, context.env.SESSION_SECRET);
     return json({ user: { id: record.id, email: record.email, fullName: record.full_name }, tenant: { id: record.tenant_id, name: record.tenant_name, slug: record.slug, currency: record.currency }, role: record.role }, 201, { "set-cookie": sessionCookie(token, context.request) });

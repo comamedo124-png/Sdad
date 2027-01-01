@@ -39,5 +39,7 @@ window.SdadAPI = (() => {
   async function addTransaction(values) { return request("/api/office/transactions",{method:"POST",body:JSON.stringify(values)}); }
   async function saveSettings(values) { return request("/api/office/settings",{method:"POST",body:JSON.stringify(values)}); }
   async function createResource(values) { return request("/api/office/resources",{method:"POST",body:JSON.stringify(values)}); }
-  return { me,offices,createOffice,switchOffice,snapshot,mapSnapshot,login,register,logout,addTransaction,saveSettings,createResource,platformOverview,setTenantStatus };
+  async function members() { return request("/api/office/members"); }
+  async function addMember(values) { return request("/api/office/members",{method:"POST",body:JSON.stringify(values)}); }
+  return { me,offices,createOffice,switchOffice,snapshot,mapSnapshot,login,register,logout,addTransaction,saveSettings,createResource,members,addMember,platformOverview,setTenantStatus };
 })();

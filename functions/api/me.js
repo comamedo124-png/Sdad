@@ -18,6 +18,6 @@ export async function onRequestGet(context) {
     ]);
     const row = result[2][0];
     if (!row) return error("الجلسة غير صالحة أو المكتب غير نشط.", 401);
-    return json({ user:{id:row.id,email:row.email,fullName:row.full_name},tenant:{id:row.tenant_id,name:row.tenant_name,currency:row.currency},role:row.role });
+    return json({ user:{id:row.id,email:row.email,fullName:row.full_name},tenant:{id:row.tenant_id,name:row.tenant_name,currency:row.currency},role:row.role,platformAdmin:identity.isPlatformAdmin });
   } catch { return error("تعذر التحقق من الجلسة.",500); }
 }

@@ -59,19 +59,20 @@ export async function currentIdentity(context) {
   if (!payload?.sub || !payload?.tenant) return null;
   return { userId: payload.sub, tenantId: payload.tenant, email: payload.email, role: payload.role };
 }
+const PASSWORD_HASH_ITERATIONS = 100000; // Cloudflare Workers Web Crypto currently rejects PBKDF2 counts above 100,000.
 export async function hashPassword(password) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, key, 256);
-  return "pbkdf2$310000$" + toBase64Url(salt) + "$" + toBase64Url(new Uint8Array(bits));
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: PASSWORD_HASH_ITERATIONS, hash: "SHA-256" }, key, 256);
+  return "pbkdf2$" + PASSWORD_HASH_ITERATIONS + "$" + toBase64Url(salt) + "$" + toBase64Url(new Uint8Array(bits));
 }
 export async function verifyPassword(password, stored) {
   try {
     const [kind, iterations, saltText, hashText] = stored.split("$");
-    if (kind !== "pbkdf2" || Number(iterations) !== 310000) return false;
+    if (kind !== "pbkdf2" || Number(iterations) !== PASSWORD_HASH_ITERATIONS) return false;
     const salt = fromBase64Url(saltText);
     const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
-    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 310000, hash: "SHA-256" }, key, 256));
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: PASSWORD_HASH_ITERATIONS, hash: "SHA-256" }, key, 256));
     const expected = fromBase64Url(hashText);
     if (bits.length !== expected.length) return false;
     let diff = 0;

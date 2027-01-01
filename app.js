@@ -190,6 +190,12 @@
       await refreshFromServer();
     } catch(err) { authError.textContent=err.message || "تعذر إتمام العملية."; }
   });
+  document.getElementById("btn-new-office").addEventListener("click",async()=>{
+    const name=window.prompt("اكتب اسم المكتب الجديد:");
+    if(!name || !name.trim()) return;
+    try{await SdadAPI.createOffice(name.trim());await refreshFromServer();}
+    catch(err){showError(err.message||"تعذر إنشاء المكتب الجديد.");}
+  });
   document.getElementById("office-switch").addEventListener("change",async(e)=>{
     try{await SdadAPI.switchOffice(e.target.value);await refreshFromServer();}
     catch(err){showError(err.message||"تعذر تبديل المكتب.");}

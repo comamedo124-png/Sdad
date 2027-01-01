@@ -206,3 +206,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .office-switch{max-width:190px;min-width:130px;padding:9px 10px;border:1px solid var(--border,#dbe4e8);border-radius:9px;background:var(--card,#fff);color:inherit;font:inherit}
 .office-switch.hidden{display:none}
 @media(max-width:680px){.office-switch{max-width:130px;min-width:100px;font-size:12px}.section-heading .btn{width:100%}}
+
+.member-form{display:grid;grid-template-columns:minmax(180px,2fr) minmax(130px,1fr) auto;align-items:end;gap:12px;margin:12px 0 18px}
+.member-form label{display:block}.member-form input,.member-form select{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border:1px solid var(--border,#dbe4e8);border-radius:9px;background:var(--card,#fff);color:inherit;font:inherit}
+@media(max-width:680px){.member-form{grid-template-columns:1fr}.member-form button{width:100%}}

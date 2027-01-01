@@ -2,7 +2,7 @@ import { database, json, error, readJson } from "../_lib/db.js";
 import { hashPassword, createSession, sessionCookie } from "../_lib/auth.js";
 
 function slugify(value) {
-  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48);
 }
 export async function onRequestPost(context) {
   const body = await readJson(context.request);
@@ -10,7 +10,7 @@ export async function onRequestPost(context) {
   const fullName = String(body?.fullName || "").trim();
   const email = String(body?.email || "").trim().toLowerCase();
   const password = String(body?.password || "");
-  if (name.length < 2 || fullName.length < 2 || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 10) {
+  if (name.length < 2 || fullName.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 10) {
     return error("أدخل اسم المكتب والاسم الكامل وبريدًا صحيحًا وكلمة مرور من 10 أحرف على الأقل.");
   }
   if (!context.env.SESSION_SECRET || context.env.SESSION_SECRET.length < 32) return error("إعداد SESSION_SECRET غير مكتمل.", 503);

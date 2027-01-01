@@ -14,12 +14,15 @@ export async function onRequestPost(context) {
     return error("أدخل اسم المكتب والاسم الكامل وبريدًا صحيحًا وكلمة مرور من 10 أحرف على الأقل.");
   }
   if (!context.env.SESSION_SECRET || context.env.SESSION_SECRET.length < 32) return error("إعداد SESSION_SECRET غير مكتمل.", 503);
+  let stage = "database_init";
   try {
     const sql = database(context);
+    stage = "password_hash";
     const passwordHash = await hashPassword(password);
     const userId = crypto.randomUUID();
     const tenantId = crypto.randomUUID();
     const slug = (slugify(name) || "office") + "-" + crypto.randomUUID().slice(0, 8);
+    stage = "database_transaction";
     const result = await sql.transaction([
       sql`select set_config('app.user_id', ${userId}, true)`,
       sql`select set_config('app.tenant_id', ${tenantId}, true)`,
@@ -32,16 +35,18 @@ export async function onRequestPost(context) {
           join tenants t on t.id=m.tenant_id
           where u.id=${userId} and t.id=${tenantId} and m.status='active'`
     ]);
-    const record = result[6][0];
+    stage = "read_registration_result";
+    const record = result[6]?.[0];
     if (!record) return error("تعذر إكمال إنشاء المكتب.",500);
+    stage = "create_session";
     const token = await createSession({ id: record.id, email: record.email }, { id: record.tenant_id, role: record.role }, context.env.SESSION_SECRET);
     return json({ user: { id: record.id, email: record.email, fullName: record.full_name }, tenant: { id: record.tenant_id, name: record.tenant_name, slug: record.slug, currency: record.currency }, role: record.role }, 201, { "set-cookie": sessionCookie(token, context.request) });
   } catch (err) {
     const code = String(err?.code || err?.cause?.code || "UNKNOWN");
-    console.error("Sdad registration failed", { code, name: err?.name, message: String(err?.message || "").slice(0, 500), detail: String(err?.detail || "").slice(0, 300), constraint: err?.constraint });
+    console.error("Sdad registration failed", { stage, code, name: err?.name, message: String(err?.message || "").slice(0, 500), detail: String(err?.detail || "").slice(0, 300), constraint: err?.constraint });
     if (code === "23505" || String(err?.message || "").toLowerCase().includes("unique")) return error("البريد الإلكتروني مسجل بالفعل.", 409);
     if (code === "42501") return error("تعذر إتمام التسجيل بسبب صلاحيات قاعدة البيانات. رمز التشخيص: 42501", 500);
-    if (code.startsWith("08")) return error("تعذر الاتصال بقاعدة البيانات. رمز التشخيص: " + code, 503);
-    return error("تعذر إنشاء الحساب الآن. رمز التشخيص: " + code, 500);
+    if (code.startsWith("08")) return error("تعذر الاتصال بقاعدة البيانات. مرحلة الفشل: " + stage + ". رمز التشخيص: " + code, 503);
+    return error("تعذر إنشاء الحساب الآن. مرحلة الفشل: " + stage + ". رمز التشخيص: " + code, 500);
   }
 }

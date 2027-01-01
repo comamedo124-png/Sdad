@@ -158,6 +158,34 @@
     </div>
   </div>
 
+
+  <div class="modal-backdrop hidden" id="resource-modal">
+    <div class="modal">
+      <div class="modal-header"><h3 id="resource-title">إضافة سجل</h3><button class="close-btn" id="resource-close" type="button" aria-label="إغلاق">✕</button></div>
+      <form id="resource-form" class="modal-body">
+        <div id="resource-client-fields" class="hidden">
+          <label>اسم العميل<input id="resource-client-name" required /></label>
+          <label>رقم الهاتف<input id="resource-client-phone" /></label>
+          <label>البنك<input id="resource-client-bank" /></label>
+          <label>قيمة العقد<input id="resource-client-contract" type="number" min="0" step="0.01" value="0" /></label>
+          <label>ملاحظات<input id="resource-client-notes" /></label>
+        </div>
+        <div id="resource-bank-fields" class="hidden">
+          <label>اسم البنك / الحساب<input id="resource-bank-name" required /></label>
+          <label>الرصيد المسجل<input id="resource-bank-recorded" type="number" step="0.01" value="0" /></label>
+          <label>الرصيد الفعلي<input id="resource-bank-actual" type="number" step="0.01" value="0" /></label>
+        </div>
+        <div id="resource-car-fields" class="hidden">
+          <label>العميل<select id="resource-car-client"></select></label>
+          <label>مبلغ السداد<input id="resource-car-payment" type="number" step="0.01" value="0" /></label>
+          <label>فرق 1<input id="resource-car-diff1" type="number" step="0.01" value="0" /></label>
+          <label>فرق 2<input id="resource-car-diff2" type="number" step="0.01" value="0" /></label>
+        </div>
+        <div class="modal-footer"><button type="submit" class="btn btn-primary">حفظ</button><button type="button" class="btn btn-ghost" id="resource-cancel">إلغاء</button></div>
+      </form>
+    </div>
+  </div>
+
   <div class="modal-backdrop hidden" id="client-modal">
     <div class="modal modal-lg">
       <div class="modal-header">

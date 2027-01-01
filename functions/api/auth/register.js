@@ -25,7 +25,7 @@ export async function onRequestPost(context) {
       sql`select set_config('app.tenant_id', ${tenantId}, true)`,
       sql`insert into app_users(id,email,full_name,password_hash) values(${userId},${email},${fullName},${passwordHash}) returning id`,
       sql`insert into tenants(id,name,slug,currency,status) values(${tenantId},${name},${slug},'SAR','active') returning id`,
-      sql`insert into tenant_members(tenant_id,user_id,role) values(${tenantId},${userId},'owner') returning role`,
+      sql`insert into tenant_members(tenant_id,user_id,role) values(${tenantId},${userId},'owner')`,
       sql`select u.id,u.email,u.full_name,t.id as tenant_id,t.name as tenant_name,t.slug,t.currency,m.role
           from app_users u join tenant_members m on m.user_id=u.id
           join tenants t on t.id=m.tenant_id

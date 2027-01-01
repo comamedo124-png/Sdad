@@ -206,7 +206,7 @@ alter table audit_logs force row level security;
 drop policy if exists tenants_create on tenants;
 create policy tenants_create on tenants for insert with check (app_current_user_id() is not null);
 drop policy if exists tenants_member_read on tenants;
-create policy tenants_member_read on tenants for select using (app_is_platform_admin() or app_is_tenant_member(id));
+create policy tenants_member_read on tenants for select using (app_is_platform_admin() or id=app_current_tenant_id() or app_is_tenant_member(id));
 drop policy if exists tenants_member_update on tenants;
 create policy tenants_member_update on tenants for update using (app_is_platform_admin() or (id=app_current_tenant_id() and exists(select 1 from tenant_members m where m.tenant_id=id and m.user_id=app_current_user_id() and m.role in ('owner','manager') and m.status='active'))) with check (app_is_platform_admin() or id=app_current_tenant_id());
 

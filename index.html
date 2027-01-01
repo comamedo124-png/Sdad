@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
   <title>نظام مكتب الدمام — SaaS</title>
-  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="./app.css" />
 </head>
 <body>
   <div id="error-banner" class="error-banner hidden" role="alert"></div>
@@ -33,7 +34,7 @@
     <div class="main">
       <header class="topbar">
         <div class="topbar-right">
-          <button class="btn btn-ghost" id="btn-toggle-sidebar" title="القائمة">☰</button>
+          <button class="btn btn-ghost" id="btn-toggle-sidebar" title="القائمة" aria-label="إظهار أو إخفاء القائمة">☰</button>
           <input type="search" id="global-search" class="search-input" placeholder="بحث في العملاء، البنوك، المصروفات..." />
         </div>
         <div class="topbar-actions">
@@ -47,12 +48,11 @@
     </div>
   </div>
 
-  <!-- Modal إضافة عملية موحد -->
   <div class="modal-backdrop hidden" id="tx-modal">
     <div class="modal">
       <div class="modal-header">
         <h3>إضافة عملية جديدة</h3>
-        <button class="close-btn" id="btn-close-modal">✕</button>
+        <button class="close-btn" id="btn-close-modal" aria-label="إغلاق">✕</button>
       </div>
 
       <div class="tabs" id="tx-tabs">
@@ -64,16 +64,16 @@
       <form id="tx-form" class="modal-body">
         <div id="fields-payment" class="tab-panel">
           <label>العميل
-            <select id="pay-client-id"></select>
+            <select id="pay-client-id" required></select>
           </label>
           <label>مبلغ السداد
-            <input type="number" id="pay-amount" step="0.01" min="0" />
+            <input type="number" id="pay-amount" step="0.01" min="0.01" required />
           </label>
           <label>البنك المستلم
-            <select id="pay-bank"></select>
+            <select id="pay-bank" required></select>
           </label>
           <label>التاريخ
-            <input type="date" id="pay-date" />
+            <input type="date" id="pay-date" required />
           </label>
           <label>ملاحظات
             <input type="text" id="pay-note" placeholder="دفعة جزئية / تحويل..." />
@@ -92,16 +92,16 @@
             </select>
           </label>
           <label>المبلغ
-            <input type="number" id="exp-amount" step="0.01" min="0" />
+            <input type="number" id="exp-amount" step="0.01" min="0.01" required />
           </label>
           <label>البيان
-            <input type="text" id="exp-desc" placeholder="وصف المصروف" />
+            <input type="text" id="exp-desc" placeholder="وصف المصروف" required />
           </label>
           <label>البنك المخصوم منه
-            <select id="exp-bank"></select>
+            <select id="exp-bank" required></select>
           </label>
           <label>التاريخ
-            <input type="date" id="exp-date" />
+            <input type="date" id="exp-date" required />
           </label>
           <label class="checkbox-row">
             <input type="checkbox" id="exp-refunded" />
@@ -111,13 +111,13 @@
 
         <div id="fields-coverage" class="tab-panel hidden">
           <label>اسم الشخص / المسوق
-            <input type="text" id="cov-person" placeholder="مثال: محمد صلاح" />
+            <input type="text" id="cov-person" placeholder="مثال: محمد صلاح" required />
           </label>
           <label>العميل المرتبط (اختياري)
             <select id="cov-client-id"></select>
           </label>
           <label>إجمالي التغطية
-            <input type="number" id="cov-total" step="0.01" min="0" />
+            <input type="number" id="cov-total" step="0.01" min="0.01" required />
           </label>
           <label>الواصل منها
             <input type="number" id="cov-paid" step="0.01" min="0" value="0" />
@@ -135,21 +135,20 @@
     </div>
   </div>
 
-  <!-- Modal ملف العميل الشامل 360° -->
   <div class="modal-backdrop hidden" id="client-modal">
     <div class="modal modal-lg">
       <div class="modal-header">
         <h3 id="client-360-title">ملف العميل</h3>
-        <button class="close-btn" id="btn-close-client-modal">✕</button>
+        <button class="close-btn" id="btn-close-client-modal" aria-label="إغلاق">✕</button>
       </div>
       <div class="modal-body" id="client-360-body"></div>
     </div>
   </div>
 
-  <script src="js/seed.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/accounting.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/app.js"></script>
+  <script src="./seed.js"></script>
+  <script src="./store.js"></script>
+  <script src="./accounting.js"></script>
+  <script src="./ui.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

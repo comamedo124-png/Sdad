@@ -19,6 +19,10 @@ create index if not exists tenant_memberships_user_idx
 create index if not exists tenant_memberships_tenant_idx
   on public.tenant_memberships(tenant_id);
 
+-- Required as the target of tenant-safe composite references.
+create unique index if not exists clients_id_tenant_uidx
+  on public.clients(id, tenant_id);
+
 -- The current UI already uses banks and cars; give these records tenant ownership.
 create table if not exists public.banks (
   id uuid primary key default gen_random_uuid(),
@@ -33,21 +37,14 @@ create index if not exists banks_tenant_idx on public.banks(tenant_id);
 create table if not exists public.cars (
   id uuid primary key default gen_random_uuid(),
   tenant_id uuid not null references public.tenants(id) on delete cascade,
-  client_id uuid,
+  client_id uuid references public.clients(id) on delete set null,
   payment_amount numeric(14,2) not null default 0,
   diff1 numeric(14,2) not null default 0,
   diff2 numeric(14,2) not null default 0,
   net_loss numeric(14,2) not null default 0,
-  created_at timestamptz not null default now(),
-  constraint cars_client_tenant_fk
-    foreign key (client_id, tenant_id)
-    references public.clients(id, tenant_id)
-    on delete set null
+  created_at timestamptz not null default now()
 );
 
--- Required as the target of the composite tenant-safe foreign key above.
-create unique index if not exists clients_id_tenant_uidx
-  on public.clients(id, tenant_id);
 create index if not exists cars_tenant_idx on public.cars(tenant_id);
 
 -- Membership check is evaluated with the caller's auth.uid().

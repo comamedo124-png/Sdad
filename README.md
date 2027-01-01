@@ -34,10 +34,11 @@
 
 المشروع متصل بمستودع GitHub `comamedo124-png/Sdad` والفرع `main`.
 
-أضف متغيرين سريين في Cloudflare Pages > Settings > Variables and Secrets > Production:
+أضف المتغير السري التالي في Cloudflare Pages > Settings > Variables and Secrets > Production:
 
 1. `DATABASE_URL`: رابط الاتصال الخاص بقاعدة Neon `sdad`، باستخدام دور التشغيل محدود الصلاحيات `sdad_app`، وليس مالك القاعدة.
-2. `SESSION_SECRET`: قيمة عشوائية سرية طويلة لا تقل عن 32 حرفًا (يفضل 48 بايت عشوائية أو أكثر).
+
+تم توليد `SESSION_SECRET` عشوائيًا وضبطه بالفعل كسر في إعدادات Production. إذا أنشأت بيئة جديدة، أضف لها سرًا مستقلًا لا يقل عن 32 حرفًا.
 
 لا تضف القيم في GitHub أو في ملفات الواجهة. بعد حفظ المتغيرات، أعد نشر آخر deployment.
 

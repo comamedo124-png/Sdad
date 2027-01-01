@@ -20,6 +20,11 @@
   async function refreshFromServer() {
     const data = await SdadAPI.snapshot();
     state = SdadAPI.mapSnapshot(data);
+    const officeData=await SdadAPI.offices();
+    const officeSelect=document.getElementById("office-switch");
+    officeSelect.innerHTML=officeData.offices.map(o=>`<option value="${o.id}">${o.name} — ${o.role}</option>`).join("");
+    officeSelect.value=state.tenant.id;
+    officeSelect.classList.toggle("hidden",officeData.offices.length<2);
     populateSelects();
     render();
   }
@@ -168,6 +173,10 @@
       authScreen.classList.add("hidden");
       await refreshFromServer();
     } catch(err) { authError.textContent=err.message || "تعذر إتمام العملية."; }
+  });
+  document.getElementById("office-switch").addEventListener("change",async(e)=>{
+    try{await SdadAPI.switchOffice(e.target.value);await refreshFromServer();}
+    catch(err){showError(err.message||"تعذر تبديل المكتب.");}
   });
   document.getElementById("btn-logout").addEventListener("click", async () => {
     try { await SdadAPI.logout(); } finally { authScreen.classList.remove("hidden"); setAuthMode("login"); }

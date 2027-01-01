@@ -1,9 +1,8 @@
-import { currentIdentity } from "../_lib/auth.js";
-import { database, tenantTransaction, json, error, readJson } from "../_lib/db.js";
+import { database, verifiedIdentity, tenantTransaction, json, error, readJson } from "../_lib/db.js";
 
 const canPost = role => ["owner","manager","accountant"].includes(role);
 export async function onRequestPost(context) {
-  const identity = await currentIdentity(context);
+  const identity = await verifiedIdentity(context);
   if (!identity) return error("يلزم تسجيل الدخول.",401);
   if (!canPost(identity.role)) return error("ليست لديك صلاحية تسجيل العمليات المالية.",403);
   const body = await readJson(context.request);

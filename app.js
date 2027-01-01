@@ -13,6 +13,37 @@
 
   let state = Store.load();
   let currentView = "dashboard";
+  let authMode = "login";
+  const authScreen = document.getElementById("auth-screen");
+  const authError = document.getElementById("auth-error");
+
+  async function refreshFromServer() {
+    const data = await SdadAPI.snapshot();
+    state = SdadAPI.mapSnapshot(data);
+    populateSelects();
+    render();
+  }
+  function setAuthMode(mode) {
+    authMode = mode;
+    document.querySelectorAll("[data-auth-mode]").forEach((b) => b.classList.toggle("active", b.dataset.authMode === mode));
+    document.getElementById("register-fields").classList.toggle("hidden", mode !== "register");
+    document.getElementById("auth-office").required = mode === "register";
+    document.getElementById("auth-fullname").required = mode === "register";
+    document.getElementById("auth-password").autocomplete = mode === "register" ? "new-password" : "current-password";
+    document.getElementById("auth-submit").textContent = mode === "register" ? "إنشاء المكتب والحساب" : "دخول إلى المكتب";
+    authError.textContent = "";
+  }
+  async function bootstrap() {
+    try {
+      const session = await SdadAPI.me();
+      if (!session) { authScreen.classList.remove("hidden"); return; }
+      authScreen.classList.add("hidden");
+      await refreshFromServer();
+    } catch (err) {
+      authScreen.classList.remove("hidden");
+      authError.textContent = err.message || "تعذر الاتصال بالخادم.";
+    }
+  }
   let activeTab = "payment";
 
   function populateSelects() {
@@ -70,37 +101,22 @@
     });
   });
 
-  document.getElementById("tx-form").addEventListener("submit", (e) => {
+  document.getElementById("tx-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    let payload;
     if (activeTab === "payment") {
-      Accounting.applyPayment(state, {
-        clientId: document.getElementById("pay-client-id").value,
-        amount: document.getElementById("pay-amount").value,
-        bankId: document.getElementById("pay-bank").value,
-        date: document.getElementById("pay-date").value,
-        note: document.getElementById("pay-note").value
-      });
+      payload = { type:"payment", clientId:document.getElementById("pay-client-id").value, amount:document.getElementById("pay-amount").value, bankId:document.getElementById("pay-bank").value, date:document.getElementById("pay-date").value, note:document.getElementById("pay-note").value };
     } else if (activeTab === "expense") {
-      Accounting.applyExpense(state, {
-        category: document.getElementById("exp-category").value,
-        amount: document.getElementById("exp-amount").value,
-        desc: document.getElementById("exp-desc").value,
-        bankId: document.getElementById("exp-bank").value,
-        date: document.getElementById("exp-date").value,
-        refunded: document.getElementById("exp-refunded").checked
-      });
+      payload = { type:"expense", category:document.getElementById("exp-category").value, amount:document.getElementById("exp-amount").value, desc:document.getElementById("exp-desc").value, bankId:document.getElementById("exp-bank").value, date:document.getElementById("exp-date").value, refunded:document.getElementById("exp-refunded").checked };
     } else {
-      Accounting.applyCoverage(state, {
-        person: document.getElementById("cov-person").value,
-        clientId: document.getElementById("cov-client-id").value,
-        total: document.getElementById("cov-total").value,
-        paid: document.getElementById("cov-paid").value,
-        note: document.getElementById("cov-note").value
-      });
+      payload = { type:"coverage", person:document.getElementById("cov-person").value, clientId:document.getElementById("cov-client-id").value, total:document.getElementById("cov-total").value, paid:document.getElementById("cov-paid").value, note:document.getElementById("cov-note").value };
     }
-    Store.save(state);
-    txModal.classList.add("hidden");
-    render();
+    try {
+      await SdadAPI.addTransaction(payload);
+      await refreshFromServer();
+      txModal.classList.add("hidden");
+      document.getElementById("tx-form").reset();
+    } catch (err) { showError(err.message || "تعذر حفظ العملية."); }
   });
 
   document.getElementById("view-container").addEventListener("click", (e) => {
@@ -110,10 +126,8 @@
       return;
     }
     if (e.target.id === "btn-save-tenant") {
-      state.tenant.name = document.getElementById("cfg-name").value || state.tenant.name;
-      state.tenant.currency = document.getElementById("cfg-currency").value || state.tenant.currency;
-      Store.save(state);
-      render();
+      SdadAPI.saveSettings({ name:document.getElementById("cfg-name").value || state.tenant.name, currency:document.getElementById("cfg-currency").value || state.tenant.currency })
+        .then(refreshFromServer).catch((err) => showError(err.message || "تعذر حفظ إعدادات المكتب."));
     }
     if (e.target.id === "btn-export-json") {
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
@@ -124,10 +138,27 @@
       a.click();
       URL.revokeObjectURL(url);
     }
-    if (e.target.id === "btn-reset-data" && window.confirm("سيتم استبدال البيانات المحلية الحالية بالبيانات الأولية. هل تريد المتابعة؟")) {
-      state = Store.reset();
-      render();
-    }
+
+  });
+
+  document.querySelectorAll("[data-auth-mode]").forEach((btn) => btn.addEventListener("click", () => setAuthMode(btn.dataset.authMode)));
+  document.getElementById("auth-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    authError.textContent = "";
+    const email=document.getElementById("auth-email").value.trim();
+    const password=document.getElementById("auth-password").value;
+    try {
+      if(authMode==="register") {
+        await SdadAPI.register({ name:document.getElementById("auth-office").value.trim(), fullName:document.getElementById("auth-fullname").value.trim(), email, password });
+      } else {
+        await SdadAPI.login(email,password);
+      }
+      authScreen.classList.add("hidden");
+      await refreshFromServer();
+    } catch(err) { authError.textContent=err.message || "تعذر إتمام العملية."; }
+  });
+  document.getElementById("btn-logout").addEventListener("click", async () => {
+    try { await SdadAPI.logout(); } finally { authScreen.classList.remove("hidden"); setAuthMode("login"); }
   });
 
   document.getElementById("btn-close-client-modal").addEventListener("click", () => {
@@ -141,5 +172,6 @@
     }
   });
 
-  render();
+  setAuthMode("login");
+  bootstrap();
 })();

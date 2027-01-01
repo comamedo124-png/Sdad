@@ -41,12 +41,35 @@
           <button class="btn btn-primary" id="btn-open-tx">+ إضافة عملية</button>
           <button class="btn btn-ghost" id="btn-print">طباعة</button>
           <button class="btn btn-ghost" id="btn-theme">وضع ليلي</button>
+          <button class="btn btn-ghost" id="btn-logout">تسجيل الخروج</button>
         </div>
       </header>
 
       <main class="content" id="view-container"></main>
     </div>
   </div>
+
+
+  <section class="auth-screen" id="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand"><div class="brand-logo">S</div><div><strong>Sdad</strong><small>نظام إدارة المكاتب</small></div></div>
+      <div class="auth-tabs">
+        <button type="button" class="active" data-auth-mode="login">تسجيل الدخول</button>
+        <button type="button" data-auth-mode="register">إنشاء مكتب جديد</button>
+      </div>
+      <form id="auth-form">
+        <div id="register-fields" class="hidden">
+          <label>اسم المكتب<input id="auth-office" autocomplete="organization" /></label>
+          <label>اسم المسؤول<input id="auth-fullname" autocomplete="name" /></label>
+        </div>
+        <label>البريد الإلكتروني<input id="auth-email" type="email" autocomplete="username" required /></label>
+        <label>كلمة المرور<input id="auth-password" type="password" autocomplete="current-password" minlength="10" required /></label>
+        <button class="btn btn-primary auth-submit" type="submit" id="auth-submit">دخول إلى المكتب</button>
+        <p class="auth-error" id="auth-error" role="alert"></p>
+      </form>
+      <p class="auth-note">بيانات كل مكتب محفوظة بشكل مستقل وآمن.</p>
+    </div>
+  </section>
 
   <div class="modal-backdrop hidden" id="tx-modal">
     <div class="modal">
@@ -146,6 +169,7 @@
   </div>
 
   <script src="./seed.js"></script>
+  <script src="./api.js"></script>
   <script src="./store.js"></script>
   <script src="./accounting.js"></script>
   <script src="./ui.js"></script>

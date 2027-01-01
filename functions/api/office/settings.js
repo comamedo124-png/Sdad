@@ -1,6 +1,6 @@
 import { database, verifiedIdentity, tenantTransaction, json, error, readJson } from "../_lib/db.js";
 export async function onRequestPost(context) {
-  const identity=await currentIdentity(context);
+  const identity=await verifiedIdentity(context);
   if(!identity) return error("يلزم تسجيل الدخول.",401);
   if(!["owner","manager"].includes(identity.role)) return error("لا تملك صلاحية تعديل إعدادات المكتب.",403);
   const body=await readJson(context.request);

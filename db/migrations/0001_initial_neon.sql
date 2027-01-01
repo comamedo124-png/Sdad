@@ -245,8 +245,8 @@ grant execute on function app_current_user_id(), app_current_tenant_id(), app_is
 insert into subscription_plans(code,name,price,currency,billing_interval,max_users,features)
 values
  ('starter','البداية',0,'SAR','monthly',3,'{"modules":["clients","payments","expenses","banks"]}'),
- ('business','الأعمال',99,'SAR','monthly',15,'{"modules":["all"]}'),
- ('enterprise','المؤسسات',299,'SAR','monthly',null,'{"modules":["all"],"priority_support":true}')
+ ('business','الأعمال',0,'SAR','monthly',15,'{"modules":["all"]}'),
+ ('enterprise','المؤسسات',0,'SAR','monthly',null,'{"modules":["all"],"priority_support":true}')
 on conflict(code) do nothing;
 
 commit;

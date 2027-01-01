@@ -203,6 +203,8 @@ alter table tenant_subscriptions force row level security;
 alter table audit_logs enable row level security;
 alter table audit_logs force row level security;
 
+drop policy if exists tenants_create on tenants;
+create policy tenants_create on tenants for insert with check (app_current_user_id() is not null);
 drop policy if exists tenants_member_read on tenants;
 create policy tenants_member_read on tenants for select using (app_is_platform_admin() or app_is_tenant_member(id));
 drop policy if exists tenants_member_update on tenants;

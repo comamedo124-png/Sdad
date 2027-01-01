@@ -47,6 +47,12 @@ create table if not exists public.cars (
 
 create index if not exists cars_tenant_idx on public.cars(tenant_id);
 
+-- Match fields already used by the browser forms.
+alter table public.client_payments
+  add column if not exists bank_id uuid references public.banks(id) on delete set null;
+alter table public.expenses
+  add column if not exists bank_id uuid references public.banks(id) on delete set null;
+
 -- Membership check is evaluated with the caller's auth.uid().
 create or replace function public.is_tenant_member(target_tenant uuid)
 returns boolean
@@ -149,18 +155,30 @@ create policy payments_tenant_access on public.client_payments
     public.is_tenant_member(tenant_id)
     and exists (select 1 from public.clients c
       where c.id = client_id and c.tenant_id = client_payments.tenant_id)
+    and (bank_id is null or exists (select 1 from public.banks b
+      where b.id = client_payments.bank_id and b.tenant_id = client_payments.tenant_id))
   )
   with check (
     public.is_tenant_member(tenant_id)
     and exists (select 1 from public.clients c
       where c.id = client_id and c.tenant_id = client_payments.tenant_id)
+    and (bank_id is null or exists (select 1 from public.banks b
+      where b.id = client_payments.bank_id and b.tenant_id = client_payments.tenant_id))
   );
 
 drop policy if exists expenses_tenant_access on public.expenses;
 create policy expenses_tenant_access on public.expenses
   for all to authenticated
-  using (public.is_tenant_member(tenant_id))
-  with check (public.is_tenant_member(tenant_id));
+  using (
+    public.is_tenant_member(tenant_id)
+    and (bank_id is null or exists (select 1 from public.banks b
+      where b.id = expenses.bank_id and b.tenant_id = expenses.tenant_id))
+  )
+  with check (
+    public.is_tenant_member(tenant_id)
+    and (bank_id is null or exists (select 1 from public.banks b
+      where b.id = expenses.bank_id and b.tenant_id = expenses.tenant_id))
+  );
 
 drop policy if exists coverages_tenant_access on public.coverages;
 create policy coverages_tenant_access on public.coverages

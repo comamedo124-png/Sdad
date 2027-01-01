@@ -12,6 +12,7 @@ window.SdadAPI = (() => {
   async function platformOverview() { return request("/api/platform/overview"); }
   async function setTenantStatus(tenantId,status) { return request("/api/platform/tenants",{method:"PATCH",body:JSON.stringify({tenantId,status})}); }
   async function offices() { return request("/api/offices"); }
+  async function createOffice(name) { return request("/api/offices",{method:"POST",body:JSON.stringify({name})}); }
   async function switchOffice(tenantId) { return request("/api/auth/switch-office",{method:"POST",body:JSON.stringify({tenantId})}); }
   async function me() {
     const response = await fetch("/api/me", { credentials: "same-origin" });
@@ -38,5 +39,5 @@ window.SdadAPI = (() => {
   async function addTransaction(values) { return request("/api/office/transactions",{method:"POST",body:JSON.stringify(values)}); }
   async function saveSettings(values) { return request("/api/office/settings",{method:"POST",body:JSON.stringify(values)}); }
   async function createResource(values) { return request("/api/office/resources",{method:"POST",body:JSON.stringify(values)}); }
-  return { me,offices,switchOffice,snapshot,mapSnapshot,login,register,logout,addTransaction,saveSettings,createResource,platformOverview,setTenantStatus };
+  return { me,offices,createOffice,switchOffice,snapshot,mapSnapshot,login,register,logout,addTransaction,saveSettings,createResource,platformOverview,setTenantStatus };
 })();

@@ -18,18 +18,20 @@ export async function onRequestPost(context) {
     const sql = database(context);
     const passwordHash = await hashPassword(password);
     const userId = crypto.randomUUID();
+    const tenantId = crypto.randomUUID();
     const base = slugify(name) || "office";
     const slug = base + "-" + crypto.randomUUID().slice(0, 8);
     const result = await sql.transaction([
       sql`select set_config('app.user_id', ${userId}, true)`,
+      sql`select set_config('app.tenant_id', ${tenantId}, true)`,
       sql`
         with new_user as (
           insert into app_users(id,email,full_name,password_hash)
           values (${userId},${email},${fullName},${passwordHash})
           returning id,email,full_name
         ), new_tenant as (
-          insert into tenants(name,slug,currency,status)
-          select ${name},${slug},'SAR','active' from new_user
+          insert into tenants(id,name,slug,currency,status)
+          select ${tenantId},${name},${slug},'SAR','active' from new_user
           returning id,name,slug,currency
         ), new_member as (
           insert into tenant_members(tenant_id,user_id,role)

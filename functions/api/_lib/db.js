@@ -26,7 +26,7 @@ export async function verifiedIdentity(context) {
   ]);
   const membership = result[2][0];
   if (!membership) return null;
-  return { ...identity, role: membership.role };
+  return { ...identity, role: membership.role, isPlatformAdmin: membership.is_platform_admin };
 }
 
 export async function tenantTransaction(context, identity, statements) {

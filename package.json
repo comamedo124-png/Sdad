@@ -1,0 +1,12 @@
+{
+  "name": "sdad-multi-office",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  },
+  "scripts": {
+    "check": "node --check functions/api/_lib/auth.js && node --check functions/api/_lib/db.js"
+  }
+}

@@ -64,16 +64,16 @@
       <form id="tx-form" class="modal-body">
         <div id="fields-payment" class="tab-panel">
           <label>العميل
-            <select id="pay-client-id" required></select>
+            <select id="pay-client-id"></select>
           </label>
           <label>مبلغ السداد
-            <input type="number" id="pay-amount" step="0.01" min="0.01" required />
+            <input type="number" id="pay-amount" step="0.01" min="0.01" />
           </label>
           <label>البنك المستلم
-            <select id="pay-bank" required></select>
+            <select id="pay-bank"></select>
           </label>
           <label>التاريخ
-            <input type="date" id="pay-date" required />
+            <input type="date" id="pay-date" />
           </label>
           <label>ملاحظات
             <input type="text" id="pay-note" placeholder="دفعة جزئية / تحويل..." />
@@ -92,16 +92,16 @@
             </select>
           </label>
           <label>المبلغ
-            <input type="number" id="exp-amount" step="0.01" min="0.01" required />
+            <input type="number" id="exp-amount" step="0.01" min="0.01" />
           </label>
           <label>البيان
-            <input type="text" id="exp-desc" placeholder="وصف المصروف" required />
+            <input type="text" id="exp-desc" placeholder="وصف المصروف" />
           </label>
           <label>البنك المخصوم منه
-            <select id="exp-bank" required></select>
+            <select id="exp-bank"></select>
           </label>
           <label>التاريخ
-            <input type="date" id="exp-date" required />
+            <input type="date" id="exp-date" />
           </label>
           <label class="checkbox-row">
             <input type="checkbox" id="exp-refunded" />
@@ -111,13 +111,13 @@
 
         <div id="fields-coverage" class="tab-panel hidden">
           <label>اسم الشخص / المسوق
-            <input type="text" id="cov-person" placeholder="مثال: محمد صلاح" required />
+            <input type="text" id="cov-person" placeholder="مثال: محمد صلاح" />
           </label>
           <label>العميل المرتبط (اختياري)
             <select id="cov-client-id"></select>
           </label>
           <label>إجمالي التغطية
-            <input type="number" id="cov-total" step="0.01" min="0.01" required />
+            <input type="number" id="cov-total" step="0.01" min="0.01" />
           </label>
           <label>الواصل منها
             <input type="number" id="cov-paid" step="0.01" min="0" value="0" />

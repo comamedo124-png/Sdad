@@ -14,11 +14,13 @@
   let state = Store.load();
   let currentView = "dashboard";
   let authMode = "login";
+  let currentRole = "viewer";
   const authScreen = document.getElementById("auth-screen");
   const authError = document.getElementById("auth-error");
 
   async function refreshFromServer() {
     const me=await SdadAPI.me();
+    currentRole=me?.role || "viewer";
     document.getElementById("nav-platform").classList.toggle("hidden",!me?.platformAdmin);
     const data = await SdadAPI.snapshot();
     state = SdadAPI.mapSnapshot(data);
@@ -77,6 +79,18 @@
     const q = document.getElementById("global-search").value || "";
     if(currentView==="platform") { renderPlatform().catch(err=>showError(err.message)); return; }
     UI.renderView(currentView, state, q);
+    if(currentView==="settings") {
+      const canManage=["owner","manager"].includes(currentRole);
+      const membersCard=document.getElementById("members-card");
+      if(membersCard) membersCard.classList.toggle("hidden",!canManage);
+      if(canManage) loadMembers().catch(err=>showError(err.message||"تعذر تحميل الموظفين."));
+    }
+  }
+  async function loadMembers() {
+    const host=document.getElementById("members-list");
+    if(!host) return;
+    const data=await SdadAPI.members();
+    host.innerHTML=`<table><thead><tr><th>الاسم</th><th>البريد</th><th>الصلاحية</th><th>الحالة</th></tr></thead><tbody>${data.members.map(m=>`<tr><td>${safeText(m.full_name)}</td><td>${safeText(m.email)}</td><td>${safeText(m.role)}</td><td>${safeText(m.status)}</td></tr>`).join("") || "<tr><td colspan='4'>لا يوجد موظفون آخرون في المكتب.</td></tr>"}</tbody></table>`;
   }
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -136,6 +150,13 @@
       txModal.classList.add("hidden");
       document.getElementById("tx-form").reset();
     } catch (err) { showError(err.message || "تعذر حفظ العملية."); }
+  });
+
+  document.getElementById("view-container").addEventListener("submit",async(e)=>{
+    if(e.target.id!=="member-form") return;
+    e.preventDefault();
+    try{await SdadAPI.addMember({email:document.getElementById("member-email").value.trim(),role:document.getElementById("member-role").value});e.target.reset();await loadMembers();}
+    catch(err){showError(err.message||"تعذر إضافة الموظف.");}
   });
 
   document.getElementById("view-container").addEventListener("click", (e) => {

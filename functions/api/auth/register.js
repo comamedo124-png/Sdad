@@ -37,7 +37,11 @@ export async function onRequestPost(context) {
     const token = await createSession({ id: record.id, email: record.email }, { id: record.tenant_id, role: record.role }, context.env.SESSION_SECRET);
     return json({ user: { id: record.id, email: record.email, fullName: record.full_name }, tenant: { id: record.tenant_id, name: record.tenant_name, slug: record.slug, currency: record.currency }, role: record.role }, 201, { "set-cookie": sessionCookie(token, context.request) });
   } catch (err) {
-    if (String(err?.message || "").includes("unique")) return error("البريد الإلكتروني مسجل بالفعل.", 409);
-    return error("تعذر إنشاء الحساب الآن.", 500);
+    const code = String(err?.code || err?.cause?.code || "UNKNOWN");
+    console.error("Sdad registration failed", { code, name: err?.name, message: String(err?.message || "").slice(0, 500), detail: String(err?.detail || "").slice(0, 300), constraint: err?.constraint });
+    if (code === "23505" || String(err?.message || "").toLowerCase().includes("unique")) return error("البريد الإلكتروني مسجل بالفعل.", 409);
+    if (code === "42501") return error("تعذر إتمام التسجيل بسبب صلاحيات قاعدة البيانات. رمز التشخيص: 42501", 500);
+    if (code.startsWith("08")) return error("تعذر الاتصال بقاعدة البيانات. رمز التشخيص: " + code, 503);
+    return error("تعذر إنشاء الحساب الآن. رمز التشخيص: " + code, 500);
   }
 }

@@ -105,7 +105,7 @@ create table if not exists client_payments (
   created_by uuid references app_users(id) on delete set null,
   created_at timestamptz not null default now(),
   foreign key(client_id,tenant_id) references clients(id,tenant_id) on delete cascade,
-  foreign key(bank_id,tenant_id) references banks(id,tenant_id) on delete set null
+  foreign key(bank_id,tenant_id) references banks(id,tenant_id) on delete set null (bank_id)
 );
 create index if not exists payments_tenant_date_idx on client_payments(tenant_id,payment_date desc);
 
@@ -133,7 +133,7 @@ create table if not exists cars (
   diff2 numeric(14,2) not null default 0,
   net_loss numeric(14,2) not null default 0,
   created_at timestamptz not null default now(),
-  foreign key(client_id,tenant_id) references clients(id,tenant_id) on delete set null
+  foreign key(client_id,tenant_id) references clients(id,tenant_id) on delete set null (client_id)
 );
 create index if not exists cars_tenant_idx on cars(tenant_id);
 
@@ -185,7 +185,7 @@ $$;
 alter table tenants enable row level security;
 alter table tenants force row level security;
 alter table tenant_members enable row level security;
-alter table tenant_members force row level security;
+
 alter table banks enable row level security;
 alter table banks force row level security;
 alter table clients enable row level security;

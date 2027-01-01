@@ -11,7 +11,7 @@ export async function onRequestPost(context) {
     const sql = database(context);
     const attempts = await sql`select locked_until from auth_login_attempts where email=${email} limit 1`;
     if (attempts[0]?.locked_until && new Date(attempts[0].locked_until).getTime() > Date.now()) return error("تم إيقاف محاولات الدخول مؤقتًا. حاول بعد 15 دقيقة.",429);
-    const users = await sql`select id,email,full_name,password_hash,status from app_users where email=${email} limit 1`;
+    const users = await sql`select id,email,full_name,password_hash,status from app_lookup_user(${email})`;
     const user = users[0];
     if (!user || user.status !== "active" || !(await verifyPassword(password, user.password_hash))) {
       await sql`insert into auth_login_attempts(email,failed_count,window_started_at)

@@ -12,7 +12,9 @@ export async function onRequestPatch(context) {
     const result=await sql.transaction([
       sql`select set_config('app.user_id',${identity.userId},true)`,
       sql`select is_platform_admin from app_users where id=${identity.userId} and status='active'`,
-      sql`update tenants set status=${status},updated_at=now() where id=${tenantId} returning id,name,status`,
+      sql`update tenants set status=${status},updated_at=now() where id=${tenantId}
+          and exists(select 1 from app_users where id=${identity.userId} and status='active' and is_platform_admin=true)
+          returning id,name,status`,
       sql`insert into audit_logs(actor_user_id,action,entity_type,entity_id,metadata)
           select ${identity.userId},'platform.tenant.status','tenant',${tenantId},jsonb_build_object('status',${status})
           where exists(select 1 from app_users where id=${identity.userId} and is_platform_admin=true)`

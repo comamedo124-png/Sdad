@@ -1,3 +1,3 @@
 # Copy to .dev.vars locally and replace with real values.
-DATABASE_URL=postgresql://USER:PASSWORD@HOST/DB?sslmode=require
+DATABASE_URL=postgresql://sdad_app:YOUR_PASSWORD@HOST/sdad?sslmode=require
 SESSION_SECRET=replace-with-a-long-random-secret-at-least-32-characters

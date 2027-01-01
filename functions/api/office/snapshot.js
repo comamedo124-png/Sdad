@@ -1,9 +1,8 @@
-import { currentIdentity } from "../_lib/auth.js";
-import { database, tenantTransaction, json, error } from "../_lib/db.js";
+import { database, verifiedIdentity, tenantTransaction, json, error } from "../_lib/db.js";
 
 export async function onRequestGet(context) {
   try {
-    const identity = await currentIdentity(context);
+    const identity = await verifiedIdentity(context);
     if (!identity) return error("يلزم تسجيل الدخول.",401);
     const sql=database(context);
     const result = await tenantTransaction(context,identity,[

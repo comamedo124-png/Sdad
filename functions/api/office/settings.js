@@ -1,5 +1,4 @@
-import { currentIdentity } from "../_lib/auth.js";
-import { database, tenantTransaction, json, error, readJson } from "../_lib/db.js";
+import { database, verifiedIdentity, tenantTransaction, json, error, readJson } from "../_lib/db.js";
 export async function onRequestPost(context) {
   const identity=await currentIdentity(context);
   if(!identity) return error("يلزم تسجيل الدخول.",401);

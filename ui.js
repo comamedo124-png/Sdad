@@ -61,7 +61,7 @@ const UI = (() => {
       const filtered = state.clients.filter((c) => !q || c.name.toLowerCase().includes(q) || (c.bank || "").toLowerCase().includes(q));
       container.innerHTML = `
         <section class="card">
-          <h3>العملاء والصفقات (360°)</h3>
+          <div class="section-heading"><h3>العملاء والصفقات (360°)</h3><button class="btn btn-primary" data-new-resource="client">+ إضافة عميل</button></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>العميل</th><th>البنك</th><th>العقد</th><th>المسدد</th><th>المتبقي</th><th>الحالة</th></tr></thead>
@@ -112,7 +112,7 @@ const UI = (() => {
     if (view === "cars") {
       container.innerHTML = `
         <section class="card">
-          <h3>السيارات وفروق البيع</h3>
+          <div class="section-heading"><h3>السيارات وفروق البيع</h3><button class="btn btn-primary" data-new-resource="car">+ إضافة سيارة</button></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>العميل</th><th>مبلغ السداد</th><th>فرق 1</th><th>فرق 2</th><th>صافي الخسارة</th></tr></thead>
@@ -164,7 +164,7 @@ const UI = (() => {
     if (view === "banks") {
       container.innerHTML = `
         <section class="card">
-          <h3>أرصدة البنوك والتسوية</h3>
+          <div class="section-heading"><h3>أرصدة البنوك والتسوية</h3><button class="btn btn-primary" data-new-resource="bank">+ إضافة حساب</button></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>الحساب</th><th>الرصيد المسجل</th><th>الرصيد الفعلي</th><th>الفرق</th></tr></thead>
@@ -199,7 +199,7 @@ const UI = (() => {
           <h3>النسخ الاحتياطي وإعادة الضبط</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn" id="btn-export-json">تصدير JSON</button>
-            <button class="btn" id="btn-reset-data">إعادة ضبط البيانات الأولية</button>
+            <span class="muted">البيانات محفوظة على الخادم، وإعادة الضبط تتطلب إجراءً إداريًا منفصلًا.</span>
           </div>
         </div>
       </section>

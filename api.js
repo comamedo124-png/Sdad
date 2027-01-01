@@ -33,5 +33,6 @@ window.SdadAPI = (() => {
   async function logout() { return request("/api/auth/logout",{method:"POST",body:"{}"}); }
   async function addTransaction(values) { return request("/api/office/transactions",{method:"POST",body:JSON.stringify(values)}); }
   async function saveSettings(values) { return request("/api/office/settings",{method:"POST",body:JSON.stringify(values)}); }
-  return { me,snapshot,mapSnapshot,login,register,logout,addTransaction,saveSettings };
+  async function createResource(values) { return request("/api/office/resources",{method:"POST",body:JSON.stringify(values)}); }
+  return { me,snapshot,mapSnapshot,login,register,logout,addTransaction,saveSettings,createResource };
 })();

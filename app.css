@@ -133,3 +133,53 @@ input, select, textarea {
   .content { padding: 0; }
   .card { box-shadow: none; break-inside: avoid; }
 }
+
+
+/* Responsive layout */
+button, input, select, textarea { font: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 35%, transparent);
+  outline-offset: 2px;
+}
+.nav-btn, .btn, .tab { transition: background-color .18s ease, color .18s ease, border-color .18s ease; }
+.modal-backdrop { overflow-y: auto; }
+.modal { max-height: calc(100dvh - 32px); overflow-y: auto; }
+.modal-body { overflow-wrap: anywhere; }
+@media (max-width: 900px) {
+  .sidebar { width: 220px; }
+  .topbar { padding: 12px 14px; }
+  .content { padding: 14px; }
+  .search-input { min-width: 180px; }
+}
+@media (max-width: 680px) {
+  .layout { min-height: 100dvh; }
+  .sidebar {
+    position: fixed; z-index: 40; inset: 0 0 0 auto;
+    width: min(82vw, 290px); height: 100dvh; overflow-y: auto;
+    box-shadow: -12px 0 30px rgba(15, 23, 42, .14);
+  }
+  .sidebar.collapsed { display: none; }
+  .main { width: 100%; }
+  .topbar { align-items: stretch; gap: 10px; padding: 10px 12px; }
+  .topbar-right, .topbar-actions { width: 100%; }
+  .topbar-right { display: grid; grid-template-columns: 42px minmax(0, 1fr); }
+  .search-input { width: 100%; min-width: 0; }
+  .topbar-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .btn { padding: 9px 8px; }
+  .content { padding: 12px; gap: 12px; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .card { padding: 12px; }
+  .kpi-value { font-size: 17px; overflow-wrap: anywhere; }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+  .modal-backdrop { padding: 8px; align-items: end; }
+  .modal, .modal-lg { max-width: none; border-radius: 14px 14px 8px 8px; max-height: calc(100dvh - 16px); }
+  .modal-header, .modal-footer { padding: 12px; }
+  .modal-body { padding: 12px; }
+  .tabs { padding-inline: 10px; overflow-x: auto; }
+  .tab { white-space: nowrap; }
+}
+@media (max-width: 380px) {
+  .kpi-grid { grid-template-columns: minmax(0, 1fr); }
+  .topbar-actions { grid-template-columns: 1fr 1fr; }
+  .topbar-actions .btn-primary { grid-column: 1 / -1; }
+}

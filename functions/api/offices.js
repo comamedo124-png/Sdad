@@ -2,7 +2,7 @@ import { database, verifiedIdentity, json, error, readJson } from "./_lib/db.js"
 import { createSession, sessionCookie } from "./_lib/auth.js";
 
 function slugify(value) {
-  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48);
+  return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,48);
 }
 export async function onRequestGet(context) {
   const identity=await verifiedIdentity(context);

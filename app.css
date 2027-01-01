@@ -200,3 +200,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .auth-error{color:#c0392b;min-height:22px;font-size:13px}
 .auth-note{text-align:center;color:var(--muted,#71818b);font-size:12px;margin:14px 0 0}
 @media(max-width:520px){.auth-card{padding:22px 18px;border-radius:17px}}
+
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.section-heading h3{margin:0}
+.office-switch{max-width:190px;min-width:130px;padding:9px 10px;border:1px solid var(--border,#dbe4e8);border-radius:9px;background:var(--card,#fff);color:inherit;font:inherit}
+.office-switch.hidden{display:none}
+@media(max-width:680px){.office-switch{max-width:130px;min-width:100px;font-size:12px}.section-heading .btn{width:100%}}
